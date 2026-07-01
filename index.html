@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account Case Workspace — Turgon</title>
+<script src="config.js"></script>
+<style>
+:root {
+  --tg-teal: #09c4f6;
+  --tg-teal-dark: #0784ad;
+  --tg-teal-soft: #e8f9fe;
+  --tg-ink: #000;
+  --tg-slate: #5a6b75;
+  --tg-line: #d3edf7;
+  --tg-bg: #e8f9fe;
+  --tg-card: #fff;
+  --gap-bg: #fff7ed;
+  --gap-text: #9a3412;
+  --green: #ecfdf3;
+  --green-text: #067647;
+  --amber: #fffaeb;
+  --amber-text: #b54708;
+  --gray: #f2f4f7;
+  --gray-text: #475467;
+  --red: #fef3f2;
+  --red-text: #b42318;
+  --blue: #dbeafe;
+  --blue-text: #1e40af;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--tg-bg); color: var(--tg-ink);
+  font: 15px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 20px 20px 80px; }
+header.acct { background: var(--tg-card); border: 1px solid var(--tg-line); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 4px 16px rgba(0,0,0,.06); }
+header.acct h1 { font-size: 24px; margin: 0 0 6px; font-weight: 650; letter-spacing: -.01em; }
+.meta-line { color: var(--tg-slate); font-size: 13.5px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--tg-line); }
+.toolbar button, .toolbar label.btn {
+  border: 1px solid var(--tg-line); background: var(--tg-card); color: var(--tg-teal-dark);
+  font: inherit; font-size: 13px; font-weight: 550; padding: 6px 12px; border-radius: 8px; cursor: pointer;
+}
+.toolbar button:hover, .toolbar label.btn:hover { background: var(--tg-teal-soft); }
+.toolbar input[type=file] { display: none; }
+.activity-bar { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 14px; }
+@media (max-width: 700px) { .activity-bar { grid-template-columns: repeat(2, 1fr); } }
+.act-tile { background: var(--tg-teal-soft); border: 1px solid var(--tg-line); border-radius: 10px; padding: 10px 12px; text-align: center; }
+.act-tile .val { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.act-tile .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--tg-slate); margin-top: 2px; }
+.act-tile input { width: 48px; text-align: center; border: 1px solid var(--tg-line); border-radius: 6px; font: inherit; font-size: 18px; font-weight: 650; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 14px; background: var(--tg-card); border: 1px solid var(--tg-line); border-radius: 10px; padding: 5px; }
+.tabs button { border: 0; background: transparent; color: var(--tg-slate); font: inherit; font-size: 13.5px; font-weight: 550; padding: 7px 14px; border-radius: 7px; cursor: pointer; }
+.tabs button:hover { color: var(--tg-ink); background: var(--tg-teal-soft); }
+.tabs button.active { background: var(--tg-teal-soft); color: var(--tg-teal-dark); font-weight: 600; }
+.panel { display: none; background: var(--tg-card); border: 1px solid var(--tg-line); border-radius: 14px; padding: 20px 24px; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.panel.active { display: block; }
+.panel h2 { font-size: 16px; font-weight: 600; margin: 0 0 10px; }
+.panel h2:not(:first-child) { margin-top: 24px; }
+.sec-block { margin-bottom: 20px; }
+.sec-block h3 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--tg-slate); text-transform: uppercase; letter-spacing: .03em; }
+table.kv { width: 100%; border-collapse: collapse; font-size: 14px; }
+table.kv th, table.kv td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--tg-line); }
+table.kv th { width: 34%; color: var(--tg-slate); font-weight: 550; }
+.unknown { display: inline-block; background: var(--gap-bg); color: var(--gap-text); font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 6px; }
+.src-tag { display: inline-block; font-size: 10px; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 4px; vertical-align: middle; }
+.src-Public { background: var(--gray); color: var(--gray-text); }
+.src-HubSpot { background: var(--blue); color: var(--blue-text); }
+.src-Apollo { background: var(--amber); color: var(--amber-text); }
+.src-Implied { background: var(--gap-bg); color: var(--gap-text); }
+.src-tag:not(.src-Public):not(.src-HubSpot):not(.src-Apollo):not(.src-Implied) { background: var(--tg-teal-soft); color: var(--tg-teal-dark); }
+blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 10px 16px; background: var(--tg-teal-soft); border-radius: 0 8px 8px 0; font-style: italic; }
+.timeline { list-style: none; margin: 0; padding: 0; }
+.timeline li { padding: 10px 0 10px 16px; border-left: 2px solid var(--tg-line); margin-left: 8px; position: relative; }
+.timeline li::before { content: ""; position: absolute; left: -5px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--tg-teal); }
+.checklist { list-style: none; margin: 0; padding: 0; }
+.checklist li { padding: 6px 0; font-size: 14px; }
+.flow-stack { display: flex; flex-direction: column; gap: 0; }
+.flow-lane { border: 1px solid var(--tg-line); border-radius: 10px; padding: 12px 14px; margin-bottom: 0; position: relative; }
+.flow-lane + .flow-lane { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
+.flow-lane:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+.flow-lane::after { content: "↓"; display: block; text-align: center; color: var(--tg-slate); font-size: 14px; padding: 4px 0; position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); z-index: 1; background: var(--tg-bg); width: 24px; }
+.flow-lane:last-child::after { display: none; }
+.flow-lane.gap-lane { background: var(--gap-bg); border-color: #fdba74; }
+.flow-lane.turgon-lane .lane-title::after { content: " ★"; color: var(--tg-teal-dark); }
+.lane-title { font-weight: 600; font-size: 14px; }
+.lane-sub { font-size: 11.5px; color: var(--tg-slate); margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--tg-teal-soft); border: 1px solid var(--tg-line); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 550; }
+.chip .conf { font-size: 10px; font-weight: 700; background: var(--tg-card); border-radius: 4px; padding: 0 4px; color: var(--tg-slate); }
+.chip.unclassified { background: var(--gray); color: var(--gray-text); }
+.gap-chip { background: var(--gap-bg); color: var(--gap-text); border: 1px dashed #fdba74; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
+.conf-legend { font-size: 12px; color: var(--tg-slate); margin-top: 12px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--tg-line); border-radius: 10px; padding: 13px; }
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.c-name { font-weight: 600; font-size: 14px; }
+.c-title { font-size: 12.5px; color: var(--tg-slate); margin-top: 3px; }
+.c-meta { font-size: 12px; color: var(--tg-slate); margin-top: 6px; }
+.pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+.pill-gray { background: var(--gray); color: var(--gray-text); }
+.pill-blue { background: var(--blue); color: var(--blue-text); }
+.pill-green { background: var(--green); color: var(--green-text); }
+.pill-red { background: var(--red); color: var(--red-text); }
+.tier-label { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--tg-slate); margin: 18px 0 10px; }
+.war-map { background: var(--tg-teal-soft); border: 1px solid var(--tg-line); border-left: 3px solid var(--tg-teal); border-radius: 8px; padding: 12px 16px; margin-bottom: 18px; font-size: 14px; font-weight: 550; }
+.com-field { margin-bottom: 16px; }
+.com-field .label { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--tg-slate); font-weight: 600; margin-bottom: 4px; }
+.com-field .value { font-size: 14px; }
+.com-field.confirm .label::after { content: " — confirm cleared-to-use"; color: var(--amber-text); font-weight: 500; text-transform: none; letter-spacing: 0; }
+.footer-src { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--tg-line); font-size: 12.5px; color: var(--tg-slate); }
+.positioning { font-size: 12px; color: var(--tg-slate); font-style: italic; margin-top: 8px; }
+.error-banner { background: var(--red); color: var(--red-text); border: 1px solid #fecdca; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 13.5px; }
+.modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
+.modal-bg.open { display: flex; }
+.modal { background: var(--tg-card); border-radius: 14px; padding: 20px; width: min(600px, 90vw); max-height: 80vh; display: flex; flex-direction: column; }
+.modal h3 { margin: 0 0 10px; }
+.modal textarea { flex: 1; min-height: 300px; font: 13px/1.4 monospace; border: 1px solid var(--tg-line); border-radius: 8px; padding: 10px; resize: vertical; }
+.modal .actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+.modal .actions button { padding: 8px 16px; border-radius: 8px; border: 1px solid var(--tg-line); cursor: pointer; font: inherit; }
+.modal .actions button.primary { background: var(--tg-teal); color: #fff; border-color: var(--tg-teal); }
+.prose { font-size: 14px; line-height: 1.6; }
+.prose ul { margin: 8px 0; padding-left: 20px; }
+.prose p { margin: 8px 0; }
+.databricks-note { background: var(--amber); color: var(--amber-text); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+
+@media print {
+  body { background: #fff; }
+  .toolbar, .tabs, .modal-bg, .activity-bar input { display: none !important; }
+  .wrap { max-width: 100%; padding: 0; }
+  header.acct, .panel { box-shadow: none; border: none; }
+  .panel { display: block !important; page-break-inside: avoid; }
+  #panel-com { display: block !important; }
+  .no-print { display: none !important; }
+  .war-map { border: 1px solid #ccc; background: #f5f5f5; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div id="error-banner" class="error-banner" style="display:none"></div>
+  <header class="acct" id="header"></header>
+  <nav class="tabs no-print" id="tabs"></nav>
+  <div id="panels"></div>
+</div>
+<div class="modal-bg" id="paste-modal">
+  <div class="modal">
+    <h3>Paste account markdown</h3>
+    <textarea id="paste-area" placeholder="Paste full .md file here…"></textarea>
+    <div class="actions">
+      <button type="button" id="paste-cancel">Cancel</button>
+      <button type="button" class="primary" id="paste-ok">Load</button>
+    </div>
+  </div>
+</div>
+<script>
+(function () {
+  "use strict";
+
+  const TABS = [
+    { id: "research", label: "Research" },
+    { id: "intel", label: "Intel" },
+    { id: "techstack", label: "Tech Stack" },
+    { id: "businessunits", label: "Business Units" },
+    { id: "com", label: "Command of the Message" },
+  ];
+
+  let state = { raw: "", meta: {}, sections: {}, parseError: null };
+  let activeTab = "research";
+
+  // ── Minimal YAML parser (scoped to account-case schema) ──
+  function parseYaml(text) {
+    const lines = text.split("\n");
+    const root = {};
+    const stack = [{ indent: -1, obj: root }];
+    let i = 0;
+
+    function parseValue(s) {
+      s = s.trim();
+      if (!s || s === "null") return null;
+      if (s === "true") return true;
+      if (s === "false") return false;
+      if (s === "[]") return [];
+      if (s === "{}") return {};
+      if ((s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'")))
+        return s.slice(1, -1);
+      if (/^-?\d+$/.test(s)) return parseInt(s, 10);
+      if (/^-?\d+\.\d+$/.test(s)) return parseFloat(s);
+      if (s.startsWith("[") && s.endsWith("]")) {
+        const inner = s.slice(1, -1).trim();
+        if (!inner) return [];
+        return splitTopLevel(inner, ",").map(v => parseValue(v.trim()));
+      }
+      if (s.startsWith("{") && s.endsWith("}")) return parseInlineObject(s.slice(1, -1));
+      return s;
+    }
+
+    function parseInlineObject(inner) {
+      const obj = {};
+      splitTopLevel(inner, ",").forEach(pair => {
+        const ci = pair.indexOf(":");
+        if (ci === -1) return;
+        const k = pair.slice(0, ci).trim();
+        const v = pair.slice(ci + 1).trim();
+        obj[k] = parseValue(v);
+      });
+      return obj;
+    }
+
+    function splitTopLevel(s, sep) {
+      const parts = [];
+      let depth = 0, cur = "";
+      for (let c of s) {
+        if (c === "[" || c === "{") depth++;
+        if (c === "]" || c === "}") depth--;
+        if (c === sep && depth === 0) { parts.push(cur); cur = ""; continue; }
+        cur += c;
+      }
+      if (cur) parts.push(cur);
+      return parts;
+    }
+
+    function indentOf(line) {
+      const m = line.match(/^(\s*)/);
+      return m ? m[1].length : 0;
+    }
+
+    while (i < lines.length) {
+      const line = lines[i];
+      if (!line.trim() || line.trim().startsWith("#")) { i++; continue; }
+      const ind = indentOf(line);
+      const trimmed = line.trim();
+
+      while (stack.length > 1 && ind <= stack[stack.length - 1].indent) stack.pop();
+      const parent = stack[stack.length - 1].obj;
+
+      if (trimmed.startsWith("- ")) {
+        const itemStr = trimmed.slice(2);
+        let arr;
+        if (Array.isArray(parent)) {
+          arr = parent;
+        } else {
+          const lastKey = stack[stack.length - 1].key;
+          if (!Array.isArray(parent[lastKey])) parent[lastKey] = [];
+          arr = parent[lastKey];
+        }
+        if (itemStr.includes(": ") && !itemStr.startsWith("{")) {
+          const ci = itemStr.indexOf(": ");
+          const obj = {};
+          obj[itemStr.slice(0, ci).trim()] = parseValue(itemStr.slice(ci + 2));
+          let j = i + 1;
+          while (j < lines.length) {
+            const nl = lines[j];
+            if (!nl.trim()) { j++; continue; }
+            if (indentOf(nl) <= ind) break;
+            const sub = nl.trim();
+            if (sub.startsWith("- ")) break;
+            const sci = sub.indexOf(": ");
+            if (sci !== -1) obj[sub.slice(0, sci).trim()] = parseValue(sub.slice(sci + 2));
+            j++;
+          }
+          arr.push(obj);
+          i = j;
+          continue;
+        }
+        arr.push(parseValue(itemStr));
+        i++;
+        continue;
+      }
+
+      const ci = trimmed.indexOf(":");
+      if (ci === -1) { i++; continue; }
+      const key = trimmed.slice(0, ci).trim();
+      const rest = trimmed.slice(ci + 1).trim();
+
+      if (!rest) {
+        parent[key] = {};
+        stack.push({ indent: ind, obj: parent[key], key });
+      } else {
+        parent[key] = parseValue(rest);
+      }
+      i++;
+    }
+    return root;
+  }
+
+  function parseMarkdown(raw) {
+    let fm = {}, body = raw;
+    if (raw.startsWith("---")) {
+      const end = raw.indexOf("\n---", 3);
+      if (end !== -1) {
+        try {
+          fm = parseYaml(raw.slice(4, end));
+        } catch (e) {
+          return { meta: {}, sections: {}, parseError: "Frontmatter parse error: " + e.message, raw };
+        }
+        body = raw.slice(end + 4).replace(/^\n/, "");
+      }
+    }
+    const sections = {};
+    let cur = null;
+    body.split("\n").forEach(line => {
+      const m = line.match(/^##\s+(.+)/);
+      if (m) {
+        cur = m[1].trim();
+        sections[cur] = [];
+      } else if (cur !== null) {
+        sections[cur].push(line);
+      }
+    });
+    Object.keys(sections).forEach(k => { sections[k] = sections[k].join("\n").trim(); });
+    return { meta: fm, sections, parseError: null, raw };
+  }
+
+  function normHeading(h) {
+    return h.replace(/^§\d+\s*/, "").toLowerCase();
+  }
+
+  function sectionTab(heading) {
+    const n = normHeading(heading);
+    for (const { tab, patterns } of SECTION_TAB_MAP) {
+      if (patterns.some(p => p.test(n))) return tab;
+    }
+    return null;
+  }
+
+  function sectionsForTab(tabId) {
+    return Object.entries(state.sections).filter(([h]) => sectionTab(h) === tabId);
+  }
+
+  function slugFromMeta() {
+    const a = (state.meta.account || "account").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+    return a || "account";
+  }
+
+  function lsKey() { return "account-case:" + slugFromMeta(); }
+
+  function esc(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function renderSourceTags(text) {
+    return esc(text).replace(/\[([^\]]+)\]/g, (_, tag) => {
+      const cls = ["Public", "HubSpot", "Apollo", "Implied"].includes(tag) ? "src-" + tag : "src-custom";
+      return `<span class="src-tag ${cls}">${esc(tag)}</span>`;
+    });
+  }
+
+  function isUnknown(val) {
+    if (!val || !String(val).trim()) return true;
+    return /⬜|unknown|to confirm/i.test(String(val));
+  }
+
+  function fmtVal(val) {
+    if (isUnknown(val)) return '<span class="unknown">⬜ unknown / to confirm</span>';
+    return renderSourceTags(String(val));
+  }
+
+  function parseTableRows(content) {
+    const rows = [];
+    content.split("\n").forEach(line => {
+      if (!line.trim() || line.startsWith("|---")) return;
+      if (line.startsWith("|")) {
+        const cells = line.split("|").slice(1, -1).map(c => c.trim());
+        if (cells.length >= 2 && !cells[0].match(/^-+$/)) rows.push(cells);
+      }
+    });
+    return rows;
+  }
+
+  function parseComFields(content) {
+    const fields = {};
+    const re = /^\*\*([^*]+)\*\*\s*(?:\*\([^)]*\)\*)?\s*$/gm;
+    const matches = [...content.matchAll(re)];
+    matches.forEach((m, i) => {
+      const key = m[1].toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^the_/, "").replace(/_for_ae$/, "");
+      const start = m.index + m[0].length;
+      const end = matches[i + 1] ? matches[i + 1].index : content.length;
+      fields[key] = content.slice(start, end).trim();
+    });
+    return fields;
+  }
+
+  function extractQuotes(content) {
+    const quotes = [];
+    const re = /^>\s*"?([^"\n]+)"?\s*(?:—|-)\s*([^[\n]+)(?:\s*\[([^\]]+)\])?/gm;
+    let m;
+    while ((m = re.exec(content)) !== null) {
+      quotes.push({ text: m[1].trim(), speaker: m[2].trim(), source: m[3] || "" });
+    }
+    content.split("\n").forEach(line => {
+      const qm = line.match(/"([^"]{20,})"/);
+      if (qm && !quotes.some(q => q.text === qm[1])) {
+        quotes.push({ text: qm[1], speaker: "", source: "" });
+      }
+    });
+    return quotes;
+  }
+
+  function classifyTool(tool) {
+    if (VENDOR_TO_LAYER[tool]) return VENDOR_TO_LAYER[tool];
+    const lower = tool.toLowerCase();
+    for (const [vendor, layer] of Object.entries(VENDOR_TO_LAYER)) {
+      if (vendor.toLowerCase() === lower || lower.includes(vendor.toLowerCase())) return layer;
+    }
+    return null;
+  }
+
+  function hasDatabricks() {
+    const plat = state.meta.tech_stack?.platform || [];
+    return plat.some(p => /databricks/i.test(p));
+  }
+
+  function topGap() {
+    const ts = state.meta.tech_stack || {};
+    const sorted = [...DATA_FLOW_LAYERS].sort((a, b) => a.gapPriority - b.gapPriority);
+    const databricks = hasDatabricks();
+    for (const layer of sorted) {
+      if (databricks && layer.id === "lakehouse_storage") continue;
+      const tools = ts[layer.id] || [];
+      if (!tools.length) return layer.label;
+    }
+    return "catalog & governance";
+  }
+
+  function firstT1Persona() {
+    const personas = state.meta.personas || [];
+    const t1 = personas.find(p => p.tier === "T1" && p.name);
+    return t1 ? `${t1.name} (${t1.title || "T1"})` : "T1 economic buyer";
+  }
+
+  function wedgeLabel() {
+    const boxes = state.meta.turgon_fit_boxes || [];
+    if (!boxes.length) return "governed lakehouse + catalog";
+    return boxes.map(b => TURGON_FIT_LABELS[b] || b).join(" + ");
+  }
+
+  function buildWarMap() {
+    return `Open on ${topGap()}, lead with ${firstT1Persona()}, wedge = ${wedgeLabel()}.`;
+  }
+
+  function renderKvTable(content) {
+    const rows = parseTableRows(content);
+    if (!rows.length) return `<div class="prose">${renderSourceTags(content).replace(/\n/g, "<br>")}</div>`;
+    let html = "<table class='kv'>";
+    rows.forEach(([k, v]) => {
+      html += `<tr><th>${esc(k)}</th><td>${fmtVal(v)}</td></tr>`;
+    });
+    html += "</table>";
+    return html;
+  }
+
+  function renderSectionBlock(heading, content) {
+    const n = normHeading(heading);
+    let inner;
+    if (/modernization/i.test(n)) {
+      inner = renderTimeline(content);
+    } else {
+      inner = renderKvTable(content) || `<div class="prose">${renderSourceTags(content).replace(/\n/g, "<br>")}</div>`;
+    }
+    return `<div class="sec-block"><h3>${esc(heading.replace(/^§\d+\s*/, ""))}</h3>${inner}</div>`;
+  }
+
+  function renderTimeline(content) {
+    const items = content.split("\n").filter(l => l.trim().startsWith("-"));
+    if (!items.length) return `<div class="prose">${fmtVal(content)}</div>`;
+    let html = "<ul class='timeline'>";
+    items.forEach(item => {
+      const text = item.replace(/^-\s*/, "");
+      html += `<li>${renderSourceTags(text)}</li>`;
+    });
+    html += "</ul>";
+    return html;
+  }
+
+  function renderResearch() {
+    const secs = sectionsForTab("research");
+    if (!secs.length) return "<p class='unknown'>No research sections found.</p>";
+    return secs.map(([h, c]) => renderSectionBlock(h, c)).join("");
+  }
+
+  function renderIntel() {
+    let html = "";
+    const quotes = [];
+    sectionsForTab("intel").forEach(([, c]) => quotes.push(...extractQuotes(c)));
+    if (quotes.length) {
+      html += "<h2>First-party intel</h2>";
+      quotes.forEach(q => {
+        html += `<blockquote class="fp">"${esc(q.text)}"${q.speaker ? " — " + esc(q.speaker) : ""}${q.source ? " " + renderSourceTags("[" + q.source + "]") : ""}</blockquote>`;
+      });
+    }
+    sectionsForTab("intel").forEach(([h, c]) => {
+      if (/open\s+items/i.test(normHeading(h))) {
+        html += "<h2>Open items to confirm</h2><ul class='checklist'>";
+        c.split("\n").filter(l => l.trim().startsWith("-")).forEach(line => {
+          html += `<li>${renderSourceTags(line.replace(/^-\s*\[[ x]\]\s*/, ""))}</li>`;
+        });
+        html += "</ul>";
+      } else if (!/first[- ]party/i.test(normHeading(h))) {
+        html += renderSectionBlock(h, c);
+      }
+    });
+    return html || "<p class='unknown'>No intel sections found.</p>";
+  }
+
+  function renderTechStack() {
+    const ts = state.meta.tech_stack || {};
+    const confidence = ts.confidence || {};
+    const databricks = hasDatabricks();
+    let html = "";
+    if (databricks) {
+      html += `<div class="databricks-note">Databricks detected — lakehouse lane treated as filled. Gap emphasis shifts to Catalog & Governance + Quality (Turgon leads upstream).</div>`;
+    }
+    html += `<div class="conf-legend">Confidence: <strong>C</strong> = call-confirmed · <strong>E</strong> = enrichment · <strong>I</strong> = implied</div>`;
+    html += "<div class='flow-stack'>";
+    const allTools = {};
+    DATA_FLOW_LAYERS.forEach(l => { allTools[l.id] = [...(ts[l.id] || [])]; });
+
+    Object.values(ts).flat().forEach(tool => {
+      if (typeof tool !== "string") return;
+      const layer = classifyTool(tool);
+      if (layer && !allTools[layer].includes(tool)) allTools[layer].push(tool);
+    });
+
+    DATA_FLOW_LAYERS.forEach(layer => {
+      const tools = allTools[layer.id] || [];
+      let isGap = tools.length === 0;
+      if (databricks && layer.id === "lakehouse_storage" && (ts.platform || []).some(p => /databricks/i.test(p))) {
+        isGap = false;
+        if (!tools.length) tools.push("Databricks (platform)");
+      }
+      const gapClass = isGap ? " gap-lane" : "";
+      const turgonClass = layer.turgonLead ? " turgon-lane" : "";
+      html += `<div class="flow-lane${gapClass}${turgonClass}">`;
+      html += `<div class="lane-title">${esc(layer.label)}</div>`;
+      html += `<div class="lane-sub">${esc(layer.sublabel)}</div>`;
+      html += `<div class="chips">`;
+      if (isGap) {
+        html += `<span class="gap-chip">GAP — Turgon opportunity</span>`;
+      }
+      tools.forEach(tool => {
+        const confKey = layer.id in confidence ? confidence[layer.id] : null;
+        const unclass = !classifyTool(tool) && !((ts[layer.id] || []).includes(tool));
+        html += `<span class="chip${unclass ? " unclassified" : ""}">${esc(tool)}${confKey ? `<span class="conf">${esc(confKey)}</span>` : ""}</span>`;
+      });
+      html += `</div></div>`;
+    });
+    html += "</div>";
+
+    const proseSecs = sectionsForTab("techstack");
+    if (proseSecs.length) {
+      html += "<h2 style='margin-top:24px'>Stack notes</h2>";
+      proseSecs.forEach(([h, c]) => { html += renderSectionBlock(h, c); });
+    }
+    return html;
+  }
+
+  function statusClass(status) {
+    const s = (status || "").toLowerCase();
+    return STATUS_PILLS[s] || STATUS_PILLS[s.replace(/\s+/g, " ")] || "pill-gray";
+  }
+
+  function renderBusinessUnits() {
+    const personas = state.meta.personas || [];
+    let html = "";
+    const proseSecs = sectionsForTab("businessunits");
+    proseSecs.forEach(([h, c]) => { html += renderSectionBlock(h, c); });
+
+    if (!personas.length) return html + "<p class='unknown'>No personas in frontmatter.</p>";
+
+    const tiers = ["T1", "T1.5", "T2"];
+    const byTier = {};
+    personas.forEach(p => {
+      const t = p.tier || "T2";
+      (byTier[t] = byTier[t] || []).push(p);
+    });
+
+    tiers.forEach(tier => {
+      const group = byTier[tier];
+      if (!group?.length) return;
+      html += `<h3 class="tier-label">${tier} <span class="pill pill-gray">${group.length}</span></h3>`;
+      html += `<div class="cards">`;
+      group.forEach(p => {
+        html += `<div class="card"><div class="card-top">
+          <div><div class="c-name">${esc(p.name || "⬜ unknown")}</div>
+          <div class="c-title">${esc(p.title || "")}</div></div>
+          <span class="pill ${statusClass(p.status)}">${esc(p.status || "not_contacted")}</span>
+        </div>
+        <div class="c-meta">Owner: ${esc(p.owner || "—")} · BU: ${esc(p.bu || "—")}</div>
+        </div>`;
+      });
+      html += `</div>`;
+    });
+    return html;
+  }
+
+  function renderCom() {
+    let html = `<div class="war-map">${esc(buildWarMap())}</div>`;
+    html += `<button type="button" class="no-print" onclick="window.print()" style="margin-bottom:16px;padding:8px 14px;border-radius:8px;border:1px solid var(--tg-line);background:var(--tg-teal-soft);color:var(--tg-teal-dark);font:inherit;cursor:pointer;font-weight:600;">Print one-pager</button>`;
+
+    const comSec = sectionsForTab("com");
+    let fields = {};
+    comSec.forEach(([, c]) => { Object.assign(fields, parseComFields(c)); });
+
+    const fieldMap = {
+      situation: ["situation", "summary"],
+      wedge: ["wedge"],
+      before: ["before", "before_pain"],
+      required_capability: ["required_capability"],
+      differentiator: ["turgon_differentiator", "differentiator"],
+      proof: ["proof", "proof_points"],
+      after: ["after", "after_value"],
+      next_step: ["suggested_next_step", "next_step", "plan"],
+    };
+
+    COM_FIELDS.forEach(({ key, label, confirmFlag }) => {
+      const aliases = fieldMap[key] || [key];
+      let val = "";
+      for (const a of aliases) { if (fields[a]) { val = fields[a]; break; } }
+      if (!val && comSec.length) {
+        comSec.forEach(([, c]) => {
+          const re = new RegExp("\\*\\*" + label.replace(/[()]/g, "\\$&") + "\\*\\*", "i");
+          if (re.test(c) && !val) {
+            const parsed = parseComFields(c);
+            const pk = label.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^the_/, "");
+            val = parsed[pk] || "";
+          }
+        });
+      }
+      html += `<div class="com-field${confirmFlag ? " confirm" : ""}"><div class="label">${esc(label)}</div><div class="value">${fmtVal(val)}</div></div>`;
+    });
+
+    if (state.meta.competitive?.angle) {
+      html += `<div class="com-field"><div class="label">Competitive angle</div><div class="value">${fmtVal(state.meta.competitive.angle)}</div></div>`;
+    }
+    return html;
+  }
+
+  function renderFooter() {
+    const footerSecs = sectionsForTab("footer");
+    if (!footerSecs.length) return "";
+    let html = `<div class="footer-src"><strong>Sources</strong><ul>`;
+    footerSecs.forEach(([, c]) => {
+      c.split("\n").filter(l => l.trim().startsWith("-")).forEach(line => {
+        html += `<li>${renderSourceTags(line.replace(/^-\s*/, ""))}</li>`;
+      });
+    });
+    html += `</ul><p class="positioning">${esc(POSITIONING_COPY)}</p></div>`;
+    return html;
+  }
+
+  const RENDERERS = {
+    research: renderResearch,
+    intel: renderIntel,
+    techstack: renderTechStack,
+    businessunits: renderBusinessUnits,
+    com: renderCom,
+  };
+
+  function renderHeader() {
+    const m = state.meta;
+    const act = m.activity || {};
+    const el = document.getElementById("header");
+    el.innerHTML = `
+      <h1>${esc(m.account || "Account Case")}</h1>
+      <div class="meta-line">${esc(m.domain || "")} · AE: ${esc(m.assigned_ae || "—")} · Owner: ${esc(m.owned_by || "—")} · Updated: ${esc(m.last_updated || "—")}</div>
+      <div class="activity-bar">
+        <div class="act-tile"><input type="number" min="0" data-act="calls" value="${act.calls ?? 0}"><div class="lab">Calls</div></div>
+        <div class="act-tile"><input type="number" min="0" data-act="emails" value="${act.emails ?? 0}"><div class="lab">Emails</div></div>
+        <div class="act-tile"><div class="val"><input type="number" min="0" data-act="meetings_booked" value="${act.meetings_booked ?? 0}" style="width:36px"> → <input type="number" min="0" data-act="meetings_held" value="${act.meetings_held ?? 0}" style="width:36px"></div><div class="lab">Mtgs Booked → Held</div></div>
+        <div class="act-tile"><input type="number" min="0" data-act="contacts_touched" value="${act.contacts_touched ?? 0}"><div class="lab">Contacts Touched</div></div>
+      </div>
+      <div class="toolbar">
+        <label class="btn">Load file<input type="file" id="file-input" accept=".md,text/markdown"></label>
+        <button type="button" id="btn-paste">Paste MD</button>
+        <button type="button" id="btn-export-md">Export MD</button>
+        <button type="button" id="btn-export-json">Export JSON</button>
+        <button type="button" id="btn-refresh">Refresh</button>
+      </div>`;
+
+    el.querySelectorAll("[data-act]").forEach(inp => {
+      inp.addEventListener("change", () => {
+        if (!state.meta.activity) state.meta.activity = {};
+        state.meta.activity[inp.dataset.act] = parseInt(inp.value, 10) || 0;
+        persist();
+      });
+    });
+    document.getElementById("file-input").addEventListener("change", handleFile);
+    document.getElementById("btn-paste").addEventListener("click", () => document.getElementById("paste-modal").classList.add("open"));
+    document.getElementById("btn-export-md").addEventListener("click", exportMd);
+    document.getElementById("btn-export-json").addEventListener("click", exportJson);
+    document.getElementById("btn-refresh").addEventListener("click", () => loadFromStorage() || loadSeed());
+  }
+
+  function renderTabs() {
+    const nav = document.getElementById("tabs");
+    nav.innerHTML = TABS.map(t =>
+      `<button type="button" data-tab="${t.id}" class="${t.id === activeTab ? "active" : ""}">${t.label}</button>`
+    ).join("");
+    nav.querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => { activeTab = btn.dataset.tab; renderTabs(); renderPanels(); });
+    });
+  }
+
+  function renderPanels() {
+    const container = document.getElementById("panels");
+    container.innerHTML = TABS.map(t => {
+      const content = (RENDERERS[t.id] || (() => ""))() + renderFooter();
+      return `<section class="panel${t.id === activeTab ? " active" : ""}" id="panel-${t.id}" data-panel="${t.id}">${content}</section>`;
+    }).join("");
+  }
+
+  function showError(msg) {
+    const el = document.getElementById("error-banner");
+    if (msg) { el.style.display = "block"; el.textContent = msg; }
+    else { el.style.display = "none"; }
+  }
+
+  function loadState(parsed) {
+    state = { ...parsed, raw: parsed.raw || state.raw };
+    showError(state.parseError);
+    renderHeader();
+    renderTabs();
+    renderPanels();
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(lsKey(), state.raw || serializeMd());
+    } catch (e) { /* quota */ }
+  }
+
+  function loadFromStorage() {
+    const saved = localStorage.getItem(lsKey());
+    if (saved) { loadState(parseMarkdown(saved)); return true; }
+    return false;
+  }
+
+  function serializeYaml(obj, indent) {
+    indent = indent || 0;
+    const pad = "  ".repeat(indent);
+    let out = "";
+    for (const [k, v] of Object.entries(obj)) {
+      if (v === null || v === undefined) continue;
+      if (Array.isArray(v)) {
+        if (!v.length) { out += pad + k + ": []\n"; continue; }
+        out += pad + k + ":\n";
+        v.forEach(item => {
+          if (typeof item === "object" && item !== null) {
+            const entries = Object.entries(item);
+            out += pad + "  - { ";
+            out += entries.map(([ek, ev]) => `${ek}: ${typeof ev === "string" ? '"' + ev + '"' : ev}`).join(", ");
+            out += " }\n";
+          } else {
+            out += pad + "  - " + (typeof item === "string" ? '"' + item + '"' : item) + "\n";
+          }
+        });
+      } else if (typeof v === "object") {
+        out += pad + k + ":\n" + serializeYaml(v, indent + 1);
+      } else {
+        const sv = typeof v === "string" ? '"' + v + '"' : v;
+        out += pad + k + ": " + sv + "\n";
+      }
+    }
+    return out;
+  }
+
+  function serializeMd() {
+    let out = "---\n" + serializeYaml(state.meta) + "---\n\n";
+    for (const [heading, content] of Object.entries(state.sections)) {
+      out += "## " + heading + "\n\n" + content + "\n\n";
+    }
+    return out;
+  }
+
+  function exportMd() {
+    const blob = new Blob([serializeMd()], { type: "text/markdown" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = slugFromMeta() + "-account-case.md";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportJson() {
+    const payload = {
+      meta: state.meta,
+      sections: state.sections,
+      derived: { warMap: buildWarMap(), topGap: topGap(), slug: slugFromMeta() },
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = slugFromMeta() + "-account-case.json";
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function ingestRaw(raw) {
+    state.raw = raw;
+    const parsed = parseMarkdown(raw);
+    loadState(parsed);
+    persist();
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => ingestRaw(reader.result);
+    reader.readAsText(file);
+    e.target.value = "";
+  }
+
+  async function loadSeed() {
+    try {
+      const res = await fetch("examples/Clorox-Account-Case.md");
+      if (!res.ok) throw new Error("fetch failed");
+      ingestRaw(await res.text());
+    } catch {
+      showError("Could not load seed file. Use Load file or Paste MD to open examples/Clorox-Account-Case.md");
+    }
+  }
+
+  document.getElementById("paste-cancel").addEventListener("click", () => {
+    document.getElementById("paste-modal").classList.remove("open");
+  });
+  document.getElementById("paste-ok").addEventListener("click", () => {
+    const text = document.getElementById("paste-area").value.trim();
+    if (text) ingestRaw(text);
+    document.getElementById("paste-modal").classList.remove("open");
+    document.getElementById("paste-area").value = "";
+  });
+
+  if (!loadFromStorage()) loadSeed();
+})();
+</script>
+</body>
+</html>
