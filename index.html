@@ -109,6 +109,8 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
 .com-field.confirm .label::after { content: " — confirm cleared-to-use"; color: var(--amber-text); font-weight: 500; text-transform: none; letter-spacing: 0; }
 .footer-src { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--tg-line); font-size: 12.5px; color: var(--tg-slate); }
 .positioning { font-size: 12px; color: var(--tg-slate); font-style: italic; margin-top: 8px; }
+.onboarding { font-size: 13px; color: var(--tg-slate); margin: 10px 0 0; padding: 10px 12px; background: var(--tg-teal-soft); border-radius: 8px; }
+.onboarding code { font-size: 12px; background: var(--tg-card); padding: 1px 6px; border-radius: 4px; }
 .error-banner { background: var(--red); color: var(--red-text); border: 1px solid #fecdca; border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; font-size: 13.5px; }
 .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 100; align-items: center; justify-content: center; }
 .modal-bg.open { display: flex; }
@@ -670,12 +672,15 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
         <div class="act-tile"><input type="number" min="0" data-act="contacts_touched" value="${act.contacts_touched ?? 0}"><div class="lab">Contacts Touched</div></div>
       </div>
       <div class="toolbar">
+        <button type="button" id="btn-new-template">New from template</button>
         <label class="btn">Load file<input type="file" id="file-input" accept=".md,text/markdown"></label>
+        <button type="button" id="btn-load-example">Load example</button>
         <button type="button" id="btn-paste">Paste MD</button>
         <button type="button" id="btn-export-md">Export MD</button>
         <button type="button" id="btn-export-json">Export JSON</button>
         <button type="button" id="btn-refresh">Refresh</button>
-      </div>`;
+      </div>
+      <p class="onboarding" id="onboarding-hint" style="display:none">Fill this case with Cursor using <code>fill/fill-account-case.md</code> — see README.md.</p>`;
 
     el.querySelectorAll("[data-act]").forEach(inp => {
       inp.addEventListener("change", () => {
@@ -685,6 +690,8 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
       });
     });
     document.getElementById("file-input").addEventListener("change", handleFile);
+    document.getElementById("btn-new-template").addEventListener("click", loadTemplate);
+    document.getElementById("btn-load-example").addEventListener("click", loadSeed);
     document.getElementById("btn-paste").addEventListener("click", () => document.getElementById("paste-modal").classList.add("open"));
     document.getElementById("btn-export-md").addEventListener("click", exportMd);
     document.getElementById("btn-export-json").addEventListener("click", exportJson);
@@ -715,12 +722,23 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     else { el.style.display = "none"; }
   }
 
+  function isBlankTemplate() {
+    const a = state.meta.account || "";
+    return !a || a.includes("{{") || a === "Account Case";
+  }
+
+  function updateOnboarding() {
+    const el = document.getElementById("onboarding-hint");
+    if (el) el.style.display = isBlankTemplate() ? "block" : "none";
+  }
+
   function loadState(parsed) {
     state = { ...parsed, raw: parsed.raw || state.raw };
     showError(state.parseError);
     renderHeader();
     renderTabs();
     renderPanels();
+    updateOnboarding();
   }
 
   function persist() {
@@ -811,13 +829,27 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     e.target.value = "";
   }
 
+  async function fetchMd(path) {
+    const res = await fetch(encodeURI(path));
+    if (!res.ok) throw new Error("fetch failed: " + path);
+    return res.text();
+  }
+
+  async function loadTemplate() {
+    try {
+      ingestRaw(await fetchMd("Account Research & Business Case Template.md"));
+      showError(null);
+    } catch {
+      showError("Could not load blank template. Run a local server (python3 -m http.server) or use Paste MD with Account Research & Business Case Template.md");
+    }
+  }
+
   async function loadSeed() {
     try {
-      const res = await fetch("examples/Clorox-Account-Case.md");
-      if (!res.ok) throw new Error("fetch failed");
-      ingestRaw(await res.text());
+      ingestRaw(await fetchMd("examples/Clorox-Account-Case.md"));
+      showError(null);
     } catch {
-      showError("Could not load seed file. Use Load file or Paste MD to open examples/Clorox-Account-Case.md");
+      showError("Could not auto-load files. Start: python3 -m http.server 8765 → open localhost:8765/index.html — or use Load file / Paste MD.");
     }
   }
 

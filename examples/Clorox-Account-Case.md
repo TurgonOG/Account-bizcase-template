@@ -5,6 +5,7 @@ assigned_ae: "Matthew"
 owned_by: "Albert"
 revenue_band: "$5B+"
 last_updated: "2026-07-01"
+fill_source: "fill-skill test — vault brief + turgon-accounts + HubSpot"
 
 activity:
   calls: 16
@@ -99,11 +100,17 @@ competitive:
 
 ## First-Party Call Intel
 
-> "We haven't even scratched the surface on integration plans." — Brian Butterfield, Apr 9 call [Brian Butterfield]
+> "We haven't even really scratched the surface as to what that plan looks like." — Brian Butterfield, Apr 9 call [Brian Butterfield]
 
-**Meeting held:** May 20 2026 — Brian Butterfield walked 3-ERP → S/4HANA schema-mapping approach [Brian Butterfield]
+> "The deal just closed last week." — Brian Butterfield, Apr 9 call [Brian Butterfield]
 
-**Engaged contact:** Brian Butterfield (Strategic Projects Sr. Director, ex-GOJO) — ERP migration execution owner [HubSpot]
+> "We couldn't really discuss much integration until last week." — Brian Butterfield, Apr 9 call [Brian Butterfield]
+
+**Meeting held:** May 20 2026, 2PM CT — Brian Butterfield walked 3-ERP → S/4HANA schema-mapping approach; laddering to Chau Banks / Jim Weitzel [Brian Butterfield]
+
+**Engaged contact:** Brian Butterfield (Strategic Projects Sr. Director, ex-GOJO SAP CoE) — day-to-day integration execution owner [HubSpot]
+
+**Decision window:** Tech-stack decisions open mid-June after business-process work completes [Brian Butterfield]
 
 ## Open Items to Confirm
 
@@ -137,10 +144,10 @@ competitive:
 Post-$2.25B GOJO acquisition, three GOJO ERPs must collapse onto Clorox's new S/4HANA by Sept 2026. Meeting held with migration owner (Brian Butterfield); laddering to Clorox data leadership (Chau Banks). GSI already engaged — we complement. [HubSpot]
 
 **The Wedge**
-Accelerate schema mapping + governed catalog layer as a specialist sub to the GSI — 4–6 week POV on GOJO ECC → S/4HANA data map. [Albert]
+Governed catalog + data map over the combined Clorox/GOJO estate — 4–6 week POV on GOJO-side catalog/governance gap (no MDM equivalent to Stibo). Complement GSI migration; don't displace. [Albert]
 
 **Before (pain)**
-Schema gaps + master-data conflict across 3 ERPs threaten the synergy timeline. GOJO has no MDM equivalent to Clorox's Stibo. [Brian Butterfield]
+GOJO has no MDM/catalog equivalent to Clorox's Stibo; three ERP data models must reconcile before synergy lands. Chau Banks just survived a $580M, 5-year S/4HANA migration — won't want GOJO integration to repeat that timeline. [Brian Butterfield]
 
 **Required Capability**
 A validated data map / governed layer between the sources and S/4HANA, built fast, before the GSI's migration phase. [Implied]
@@ -165,4 +172,6 @@ POV scoping on GOJO ECC → S/4HANA schema mapping; intro to Chau Banks / Jim We
 - GOJO acquisition press release, Apr 1 2026 [Public]
 - HubSpot activity log [HubSpot]
 - Brian Butterfield call notes, Apr 9 + May 20 2026 [Brian Butterfield]
-- turgon-accounts clorox-gojo.md research, Jun 2026 [Albert]
+- Clorox-Gojo Account Brief.md (vault) [Albert]
+- turgon-accounts/accounts/clorox-gojo.md [Albert]
+- fill/tests/clorox-gojo-context.md — fill test bundle, 2026-07-01 [Albert]
