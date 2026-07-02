@@ -5,6 +5,40 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Account Case Workspace — Turgon</title>
 <script src="config.js"></script>
+<script>
+/* Inline fallback if config.js fails to load (file preview, wrong folder) */
+if (typeof DATA_FLOW_LAYERS === "undefined") {
+  var POSITIONING_COPY = "Turgon lead offer: governed lakehouse + catalog + governance, built AND run.";
+  var DATA_FLOW_LAYERS = [
+    { id: "source_systems", label: "Source Systems", sublabel: "CRMs · ERPs · SaaS", turgonLead: false, gapPriority: 3 },
+    { id: "ingestion", label: "Ingestion / Integration", sublabel: "Fivetran · Informatica · dbt", turgonLead: false, gapPriority: 4 },
+    { id: "platform", label: "Data Platform", sublabel: "Snowflake · Databricks · Fabric", turgonLead: false, gapPriority: 5 },
+    { id: "lakehouse_storage", label: "Lakehouse Storage", sublabel: "Delta · Iceberg · S3", turgonLead: true, gapPriority: 2 },
+    { id: "semantic_layer", label: "Semantic Layer", sublabel: "dbt SL · LookML", turgonLead: false, gapPriority: 6 },
+    { id: "catalog_governance", label: "Catalog & Governance", sublabel: "Alation · Collibra · Purview", turgonLead: true, gapPriority: 0 },
+    { id: "data_quality", label: "Quality & Observability", sublabel: "Monte Carlo · Soda", turgonLead: false, gapPriority: 1 },
+    { id: "bi_viz", label: "BI / Visualization", sublabel: "Tableau · Power BI", turgonLead: false, gapPriority: 7 },
+    { id: "ml_ai", label: "ML / AI", sublabel: "Azure OpenAI · SageMaker", turgonLead: false, gapPriority: 8 },
+  ];
+  var TURGON_FIT_LABELS = { catalog_governance: "Data Catalogs & Governance", lakehouse_wh: "Data Lake / Warehouse" };
+  var SECTION_TAB_MAP = [
+    { tab: "research", patterns: [/executive\s+summary/i, /modernization\s+signals/i, /job\s+market/i] },
+    { tab: "intel", patterns: [/pain\s+hypothesis/i, /first[- ]party/i, /open\s+items/i] },
+    { tab: "techstack", patterns: [/technology\s+stack/i, /tech\s+stack/i] },
+    { tab: "businessunits", patterns: [/account\s+coverage/i, /persona\s+ladder/i] },
+    { tab: "com", patterns: [/business\s+case/i] },
+    { tab: "footer", patterns: [/sources/i] },
+  ];
+  var VENDOR_TO_LAYER = { Databricks: "platform", Snowflake: "platform", Salesforce: "source_systems", "Stibo MDM": "catalog_governance", "Azure OpenAI": "ml_ai" };
+  var COM_FIELDS = [
+    { key: "situation", label: "The Situation" }, { key: "wedge", label: "The Wedge" },
+    { key: "before", label: "Before (pain)" }, { key: "required_capability", label: "Required Capability" },
+    { key: "differentiator", label: "Turgon Differentiator" }, { key: "proof", label: "Proof Points", confirmFlag: true },
+    { key: "after", label: "After (value)" }, { key: "next_step", label: "Suggested Next Step for AE" },
+  ];
+  var STATUS_PILLS = { active: "pill-blue", connected: "pill-blue", meeting_held: "pill-green", dnc: "pill-red" };
+}
+</script>
 <style>
 :root {
   --tg-teal: #09c4f6;
@@ -74,22 +108,62 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
 .timeline li::before { content: ""; position: absolute; left: -5px; top: 14px; width: 8px; height: 8px; border-radius: 50%; background: var(--tg-teal); }
 .checklist { list-style: none; margin: 0; padding: 0; }
 .checklist li { padding: 6px 0; font-size: 14px; }
-.flow-stack { display: flex; flex-direction: column; gap: 0; }
-.flow-lane { border: 1px solid var(--tg-line); border-radius: 10px; padding: 12px 14px; margin-bottom: 0; position: relative; }
-.flow-lane + .flow-lane { margin-top: -1px; border-top-left-radius: 0; border-top-right-radius: 0; }
-.flow-lane:not(:last-child) { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.flow-lane::after { content: "↓"; display: block; text-align: center; color: var(--tg-slate); font-size: 14px; padding: 4px 0; position: absolute; bottom: -14px; left: 50%; transform: translateX(-50%); z-index: 1; background: var(--tg-bg); width: 24px; }
-.flow-lane:last-child::after { display: none; }
-.flow-lane.gap-lane { background: var(--gap-bg); border-color: #fdba74; }
-.flow-lane.turgon-lane .lane-title::after { content: " ★"; color: var(--tg-teal-dark); }
-.lane-title { font-weight: 600; font-size: 14px; }
-.lane-sub { font-size: 11.5px; color: var(--tg-slate); margin-bottom: 8px; }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; min-height: 28px; }
-.chip { display: inline-flex; align-items: center; gap: 4px; background: var(--tg-teal-soft); border: 1px solid var(--tg-line); border-radius: 999px; padding: 3px 10px; font-size: 12.5px; font-weight: 550; }
-.chip .conf { font-size: 10px; font-weight: 700; background: var(--tg-card); border-radius: 4px; padding: 0 4px; color: var(--tg-slate); }
-.chip.unclassified { background: var(--gray); color: var(--gray-text); }
-.gap-chip { background: var(--gap-bg); color: var(--gap-text); border: 1px dashed #fdba74; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 600; }
-.conf-legend { font-size: 12px; color: var(--tg-slate); margin-top: 12px; }
+.databricks-note { background: #FBF1D8; color: #6E4F12; border: 1px solid #D3A32C; border-radius: 4px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
+
+/* Enterprise Data Stack diagram (reference styling) */
+.eds-wrap { --eds-blue-fill: #E7EDFB; --eds-blue-stroke: #3E63C8;
+  --eds-gray-fill: #ECEDF0; --eds-gray-stroke: #B7BAC2;
+  --eds-purple-fill: #EEEDFE; --eds-purple-stroke: #7F77DD; --eds-purple-text: #26215C;
+  --eds-teal-fill: #E1F5EE; --eds-teal-stroke: #1D9E75; --eds-teal-text: #04342C;
+  --eds-amber-fill: #FBF1D8; --eds-amber-stroke: #D3A32C; --eds-amber-text: #6E4F12;
+  --eds-axis: #8A8F98; margin-bottom: 20px; }
+.eds-diagram { display: grid; grid-template-columns: 88px 1fr 88px; gap: 10px; align-items: stretch; }
+@media (max-width: 640px) { .eds-diagram { grid-template-columns: 1fr; } .eds-rail { min-height: auto !important; flex-direction: row !important; padding: 12px !important; } .eds-rail-label { writing-mode: horizontal-tb !important; transform: none !important; } }
+.eds-rail { border-radius: 4px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; min-height: 420px; border-width: 1.5px; border-style: solid; }
+.eds-rail.rail-purple { background: var(--eds-purple-fill); border-color: var(--eds-purple-stroke); color: var(--eds-purple-text); }
+.eds-rail.rail-teal { background: var(--eds-teal-fill); border-color: var(--eds-teal-stroke); color: var(--eds-teal-text); }
+.eds-rail.gap-rail { box-shadow: inset 0 0 0 2px var(--eds-amber-stroke); }
+.eds-rail-label { font-size: 11px; font-weight: 600; text-align: center; writing-mode: vertical-rl; transform: rotate(180deg); line-height: 1.3; margin-bottom: 8px; flex-shrink: 0; }
+.eds-rail-sub { font-size: 9px; opacity: .8; text-align: center; writing-mode: vertical-rl; transform: rotate(180deg); margin-bottom: 10px; }
+.eds-rail-chips { display: flex; flex-direction: column; gap: 4px; align-items: center; width: 100%; }
+.eds-center { display: flex; flex-direction: column-reverse; gap: 0; }
+.eds-layer { border-radius: 4px; padding: 12px 14px; border: 1.5px solid; position: relative; margin-bottom: 0; }
+.eds-layer + .eds-layer { margin-bottom: 10px; }
+.eds-layer.box-blue { background: var(--eds-blue-fill); border-color: var(--eds-blue-stroke); }
+.eds-layer.box-gray { background: var(--eds-gray-fill); border-color: var(--eds-gray-stroke); }
+.eds-layer.box-gap { background: var(--eds-amber-fill); border-color: var(--eds-amber-stroke); }
+.eds-layer-head { text-align: center; margin-bottom: 8px; }
+.eds-layer-title { font-size: 15px; font-weight: 600; color: #1F2937; line-height: 1.25; }
+.eds-layer-sub { font-size: 11px; color: #6B7280; margin-top: 2px; }
+.eds-layer.turgon-star .eds-layer-title::after { content: " ★"; color: var(--eds-blue-stroke); }
+.eds-arrow { text-align: center; color: var(--eds-axis); font-size: 14px; line-height: 1; margin: 2px 0 8px; letter-spacing: 2px; }
+.eds-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.eds-split .eds-layer { margin-bottom: 0; }
+.eds-chips { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; }
+.eds-chip { display: inline-flex; align-items: center; gap: 3px; background: #fff; border: 1px solid rgba(0,0,0,.08); border-radius: 11px; padding: 2px 9px; font-size: 11.5px; font-weight: 550; color: #1F2937; }
+.eds-chip .conf { font-size: 9px; font-weight: 700; background: var(--eds-gray-fill); border-radius: 4px; padding: 0 4px; color: #6B7280; }
+.eds-chip.gap-chip { background: var(--eds-amber-fill); border-color: var(--eds-amber-stroke); color: var(--eds-amber-text); font-weight: 600; border-style: dashed; }
+.eds-medallion { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: var(--eds-amber-fill); border: 1px solid var(--eds-amber-stroke); color: var(--eds-amber-text); font-size: 11px; font-weight: 600; padding: 2px 10px; border-radius: 11px; }
+.eds-conf-legend { font-size: 12px; color: var(--tg-slate); margin-bottom: 12px; }
+
+/* Living Infrastructure mini (strategic plane) */
+.li-plane { margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--tg-line); }
+.li-plane h3 { font-size: 13px; font-weight: 600; color: var(--tg-slate); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 12px; }
+.li-diagram { position: relative; padding: 8px 8px 28px 36px; }
+.li-axis-y { position: absolute; left: 14px; top: 8px; bottom: 36px; width: 2px; background: var(--eds-axis); }
+.li-axis-y::after { content: ""; position: absolute; top: -2px; left: -4px; border: 5px solid transparent; border-bottom-color: var(--eds-axis); }
+.li-axis-x { position: absolute; left: 14px; right: 8px; bottom: 28px; height: 2px; background: var(--eds-axis); }
+.li-axis-x::after { content: ""; position: absolute; right: -2px; bottom: -4px; border: 5px solid transparent; border-left-color: var(--eds-axis); }
+.li-axis-label-y { position: absolute; left: 0; top: 50%; transform: rotate(-90deg) translateX(-50%); transform-origin: left center; font-size: 10px; color: #6B7280; letter-spacing: .5px; white-space: nowrap; }
+.li-axis-label-x { text-align: center; font-size: 10px; color: #6B7280; letter-spacing: .5px; margin-top: 6px; }
+.li-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+.li-col { display: flex; flex-direction: column; gap: 8px; }
+.li-box { border-radius: 4px; padding: 12px 8px; text-align: center; border: 1.5px solid; font-size: 12px; font-weight: 600; line-height: 1.35; color: #1F2937; min-height: 52px; display: flex; align-items: center; justify-content: center; }
+.li-box.blue { background: var(--eds-blue-fill); border-color: var(--eds-blue-stroke); }
+.li-box.gray { background: var(--eds-gray-fill); border-color: var(--eds-gray-stroke); }
+.li-box.lit { box-shadow: 0 0 0 2px var(--eds-blue-stroke); }
+.li-box.empty { opacity: .45; font-weight: 500; font-size: 11px; }
+@media (max-width: 700px) { .li-grid { grid-template-columns: repeat(2, 1fr); } }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .card { border: 1px solid var(--tg-line); border-radius: 10px; padding: 13px; }
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
@@ -123,7 +197,6 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
 .prose { font-size: 14px; line-height: 1.6; }
 .prose ul { margin: 8px 0; padding-left: 20px; }
 .prose p { margin: 8px 0; }
-.databricks-note { background: var(--amber); color: var(--amber-text); border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px; }
 
 @media print {
   body { background: #fff; }
@@ -407,9 +480,18 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     return null;
   }
 
+  function asArray(v) {
+    if (v == null) return [];
+    return Array.isArray(v) ? v : [String(v)];
+  }
+
   function hasDatabricks() {
-    const plat = state.meta.tech_stack?.platform || [];
-    return plat.some(p => /databricks/i.test(p));
+    return asArray(state.meta.tech_stack?.platform).some(p => /databricks/i.test(String(p)));
+  }
+
+  function getEmbedded(id) {
+    const el = document.getElementById(id);
+    return el ? el.textContent.trim() : "";
   }
 
   function topGap() {
@@ -504,49 +586,145 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     return html || "<p class='unknown'>No intel sections found.</p>";
   }
 
+  function buildTechStackTools(ts) {
+    const allTools = {};
+    DATA_FLOW_LAYERS.forEach(l => { allTools[l.id] = [...asArray(ts[l.id])]; });
+    Object.keys(ts).forEach(key => {
+      if (key === "confidence") return;
+      asArray(ts[key]).forEach(tool => {
+        const layer = classifyTool(String(tool));
+        if (layer && !allTools[layer].includes(tool)) allTools[layer].push(tool);
+      });
+    });
+    const databricks = hasDatabricks();
+    if (databricks && !allTools.lakehouse_storage.length) {
+      allTools.lakehouse_storage = ["Databricks (platform)"];
+    }
+    return { allTools, databricks };
+  }
+
+  function edsChipHtml(tool, layerId, confidence, ts, isGapChip) {
+    if (isGapChip) return `<span class="eds-chip gap-chip">GAP — Turgon opportunity</span>`;
+    const confKey = layerId in confidence ? confidence[layerId] : null;
+    const unclass = !classifyTool(tool) && !asArray(ts[layerId]).includes(tool);
+    return `<span class="eds-chip${unclass ? " unclassified" : ""}">${esc(tool)}${confKey ? `<span class="conf">${esc(confKey)}</span>` : ""}</span>`;
+  }
+
+  function edsLayerBox(layer, tools, confidence, ts, opts) {
+    opts = opts || {};
+    let isGap = !tools.length;
+    if (opts.forceFilled) isGap = false;
+    const boxClass = isGap ? "box-gap" : (opts.blue ? "box-blue" : "box-gray");
+    const turgonClass = layer.turgonLead ? " turgon-star" : "";
+    let html = `<div class="eds-layer ${boxClass}${turgonClass}">`;
+    html += `<div class="eds-layer-head"><div class="eds-layer-title">${esc(layer.label)}</div>`;
+    html += `<div class="eds-layer-sub">${esc(layer.sublabel)}</div></div>`;
+    html += `<div class="eds-chips">`;
+    if (isGap) html += edsChipHtml("", layer.id, confidence, ts, true);
+    tools.forEach(t => { html += edsChipHtml(t, layer.id, confidence, ts, false); });
+    html += `</div>`;
+    if (opts.medallion && !isGap) html += `<span class="eds-medallion">Gold</span>`;
+    else if (opts.medallion && isGap) html += `<span class="eds-medallion">Bronze</span>`;
+    html += `</div>`;
+    return html;
+  }
+
+  function renderEdsRail(side, layer, tools, confidence, ts) {
+    const isGap = !tools.length;
+    const isPurple = side === "catalog";
+    const cls = isPurple ? "rail-purple" : "rail-teal";
+    const label = isPurple ? "Metadata & Catalog" : "Governance & Security";
+    const sub = isPurple ? "lineage, discovery, glossary" : "access, quality, observability";
+    let html = `<aside class="eds-rail ${cls}${isGap ? " gap-rail" : ""}">`;
+    html += `<div class="eds-rail-label">${label}</div>`;
+    html += `<div class="eds-rail-sub">${sub}</div>`;
+    html += `<div class="eds-rail-chips">`;
+    if (isGap) html += edsChipHtml("", layer.id, confidence, ts, true);
+    tools.forEach(t => { html += edsChipHtml(t, layer.id, confidence, ts, false); });
+    html += `</div></aside>`;
+    return html;
+  }
+
+  function renderStrategicPlane() {
+    const sp = state.meta.strategic_plane;
+    if (!sp) return "";
+    const today = sp.today || "data_infrastructure";
+    const expand = asArray(sp.expand_path);
+    const xBoxes = [
+      { id: "data_infrastructure", label: "Data Infrastructure" },
+      { id: "app_management", label: "App Management" },
+      { id: "erp_migration", label: "ERP Migration" },
+      { id: "cloud_management", label: "Cloud Management / Migration" },
+    ];
+    const yBoxes = [
+      { id: "insights", label: "Insights" },
+      { id: "agentic", label: "Agentic Decisioning & Automation" },
+    ];
+    const lit = (id) => id === today || expand.includes(id);
+    let html = `<div class="li-plane"><h3>Strategic entry &amp; expand path</h3><div class="li-diagram">`;
+    html += `<div class="li-axis-y"></div><div class="li-axis-x"></div>`;
+    html += `<span class="li-axis-label-y">Automate the business</span>`;
+    html += `<div class="li-grid"><div class="li-col">`;
+    yBoxes.slice().reverse().forEach(b => {
+      html += `<div class="li-box blue${lit(b.id) ? " lit" : " empty"}">${esc(b.label)}</div>`;
+    });
+    html += `<div class="li-box gray${lit("data_infrastructure") ? " lit" : ""}">Data Infrastructure</div>`;
+    html += `</div>`;
+    xBoxes.slice(1).forEach(b => {
+      html += `<div class="li-col" style="justify-content:flex-end"><div class="li-box gray${lit(b.id) ? " lit" : " empty"}">${esc(b.label)}</div></div>`;
+    });
+    html += `</div><div class="li-axis-label-x">Living Infrastructure — Own the IT</div></div></div>`;
+    return html;
+  }
+
   function renderTechStack() {
     const ts = state.meta.tech_stack || {};
     const confidence = ts.confidence || {};
-    const databricks = hasDatabricks();
+    const { allTools, databricks } = buildTechStackTools(ts);
     let html = "";
     if (databricks) {
-      html += `<div class="databricks-note">Databricks detected — lakehouse lane treated as filled. Gap emphasis shifts to Catalog & Governance + Quality (Turgon leads upstream).</div>`;
+      html += `<div class="databricks-note">Databricks detected — lakehouse lane treated as filled. Gap emphasis shifts to Catalog &amp; Governance + Quality (Turgon leads upstream).</div>`;
     }
-    html += `<div class="conf-legend">Confidence: <strong>C</strong> = call-confirmed · <strong>E</strong> = enrichment · <strong>I</strong> = implied</div>`;
-    html += "<div class='flow-stack'>";
-    const allTools = {};
-    DATA_FLOW_LAYERS.forEach(l => { allTools[l.id] = [...(ts[l.id] || [])]; });
+    html += `<div class="eds-conf-legend">Confidence: <strong>C</strong> = call-confirmed · <strong>E</strong> = enrichment · <strong>I</strong> = implied</div>`;
+    html += `<div class="eds-wrap"><div class="eds-diagram">`;
 
-    Object.values(ts).flat().forEach(tool => {
-      if (typeof tool !== "string") return;
-      const layer = classifyTool(tool);
-      if (layer && !allTools[layer].includes(tool)) allTools[layer].push(tool);
-    });
+    const catalogLayer = DATA_FLOW_LAYERS.find(l => l.id === "catalog_governance");
+    const qualityLayer = DATA_FLOW_LAYERS.find(l => l.id === "data_quality");
+    html += renderEdsRail("catalog", catalogLayer, allTools.catalog_governance || [], confidence, ts);
 
-    DATA_FLOW_LAYERS.forEach(layer => {
-      const tools = allTools[layer.id] || [];
-      let isGap = tools.length === 0;
-      if (databricks && layer.id === "lakehouse_storage" && (ts.platform || []).some(p => /databricks/i.test(p))) {
-        isGap = false;
-        if (!tools.length) tools.push("Databricks (platform)");
-      }
-      const gapClass = isGap ? " gap-lane" : "";
-      const turgonClass = layer.turgonLead ? " turgon-lane" : "";
-      html += `<div class="flow-lane${gapClass}${turgonClass}">`;
-      html += `<div class="lane-title">${esc(layer.label)}</div>`;
-      html += `<div class="lane-sub">${esc(layer.sublabel)}</div>`;
-      html += `<div class="chips">`;
-      if (isGap) {
-        html += `<span class="gap-chip">GAP — Turgon opportunity</span>`;
-      }
-      tools.forEach(tool => {
-        const confKey = layer.id in confidence ? confidence[layer.id] : null;
-        const unclass = !classifyTool(tool) && !((ts[layer.id] || []).includes(tool));
-        html += `<span class="chip${unclass ? " unclassified" : ""}">${esc(tool)}${confKey ? `<span class="conf">${esc(confKey)}</span>` : ""}</span>`;
+    html += `<div class="eds-center">`;
+    const centerIds = ["source_systems", "ingestion", "platform", "lakehouse_storage", "semantic_layer"];
+    let first = true;
+    centerIds.forEach(id => {
+      const layer = DATA_FLOW_LAYERS.find(l => l.id === id);
+      if (!layer) return;
+      const tools = [...(allTools[id] || [])];
+      const isLake = id === "lakehouse_storage";
+      const forceFilled = databricks && isLake;
+      if (!first) html += `<div class="eds-arrow">▲</div>`;
+      first = false;
+      html += edsLayerBox(layer, tools, confidence, ts, {
+        blue: false,
+        medallion: isLake,
+        forceFilled,
       });
-      html += `</div></div>`;
     });
-    html += "</div>";
+
+    const biLayer = DATA_FLOW_LAYERS.find(l => l.id === "bi_viz");
+    const mlLayer = DATA_FLOW_LAYERS.find(l => l.id === "ml_ai");
+    const biTools = allTools.bi_viz || [];
+    const mlTools = allTools.ml_ai || [];
+    html += `<div class="eds-arrow">▲</div>`;
+    html += `<div class="eds-split">`;
+    html += edsLayerBox(biLayer, biTools, confidence, ts, { blue: true });
+    html += edsLayerBox(mlLayer, mlTools, confidence, ts, { blue: true });
+    html += `</div>`;
+
+    html += `</div>`;
+    html += renderEdsRail("gov", qualityLayer, allTools.data_quality || [], confidence, ts);
+    html += `</div></div>`;
+
+    html += renderStrategicPlane();
 
     const proseSecs = sectionsForTab("techstack");
     if (proseSecs.length) {
@@ -689,13 +867,27 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
         persist();
       });
     });
-    document.getElementById("file-input").addEventListener("change", handleFile);
-    document.getElementById("btn-new-template").addEventListener("click", loadTemplate);
-    document.getElementById("btn-load-example").addEventListener("click", loadSeed);
-    document.getElementById("btn-paste").addEventListener("click", () => document.getElementById("paste-modal").classList.add("open"));
-    document.getElementById("btn-export-md").addEventListener("click", exportMd);
-    document.getElementById("btn-export-json").addEventListener("click", exportJson);
-    document.getElementById("btn-refresh").addEventListener("click", () => loadFromStorage() || loadSeed());
+  }
+
+  function initToolbar() {
+    const header = document.getElementById("header");
+    if (header._toolbarInit) return;
+    header._toolbarInit = true;
+    header.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      switch (btn.id) {
+        case "btn-new-template": loadTemplate(); break;
+        case "btn-load-example": loadSeed(); break;
+        case "btn-paste": document.getElementById("paste-modal").classList.add("open"); break;
+        case "btn-export-md": exportMd(); break;
+        case "btn-export-json": exportJson(); break;
+        case "btn-refresh": resetAndLoad(); break;
+      }
+    });
+    header.addEventListener("change", (e) => {
+      if (e.target.id === "file-input") handleFile(e);
+    });
   }
 
   function renderTabs() {
@@ -708,12 +900,20 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     });
   }
 
+  function safeRender(tabId) {
+    try {
+      return (RENDERERS[tabId] || (() => ""))() + renderFooter();
+    } catch (err) {
+      console.error("Render error:", tabId, err);
+      return `<p class="unknown">Could not render this tab: ${esc(err.message)}. Try <strong>Load example</strong> or <strong>Refresh</strong>.</p>`;
+    }
+  }
+
   function renderPanels() {
     const container = document.getElementById("panels");
-    container.innerHTML = TABS.map(t => {
-      const content = (RENDERERS[t.id] || (() => ""))() + renderFooter();
-      return `<section class="panel${t.id === activeTab ? " active" : ""}" id="panel-${t.id}" data-panel="${t.id}">${content}</section>`;
-    }).join("");
+    container.innerHTML = TABS.map(t =>
+      `<section class="panel${t.id === activeTab ? " active" : ""}" id="panel-${t.id}" data-panel="${t.id}">${safeRender(t.id)}</section>`
+    ).join("");
   }
 
   function showError(msg) {
@@ -736,9 +936,15 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     state = { ...parsed, raw: parsed.raw || state.raw };
     showError(state.parseError);
     renderHeader();
+    initToolbar();
     renderTabs();
     renderPanels();
     updateOnboarding();
+  }
+
+  function resetAndLoad() {
+    try { localStorage.removeItem(lsKey()); } catch (e) { /* ignore */ }
+    loadSeed();
   }
 
   function persist() {
@@ -835,22 +1041,23 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     return res.text();
   }
 
+  async function loadText(path, embeddedId) {
+    const embedded = getEmbedded(embeddedId);
+    if (embedded) return embedded;
+    try { return await fetchMd(path); } catch (e) { /* ignore */ }
+    return "";
+  }
+
   async function loadTemplate() {
-    try {
-      ingestRaw(await fetchMd("Account Research & Business Case Template.md"));
-      showError(null);
-    } catch {
-      showError("Could not load blank template. Run a local server (python3 -m http.server) or use Paste MD with Account Research & Business Case Template.md");
-    }
+    const text = await loadText("Account Research & Business Case Template.md", "embedded-template");
+    if (text) { ingestRaw(text); showError(null); return; }
+    showError("Could not load template. Use Paste MD or Load file.");
   }
 
   async function loadSeed() {
-    try {
-      ingestRaw(await fetchMd("examples/Clorox-Account-Case.md"));
-      showError(null);
-    } catch {
-      showError("Could not auto-load files. Start: python3 -m http.server 8765 → open localhost:8765/index.html — or use Load file / Paste MD.");
-    }
+    const text = await loadText("examples/Clorox-Account-Case.md", "embedded-seed");
+    if (text) { ingestRaw(text); showError(null); return; }
+    showError("Could not load example. Use Load file → examples/Clorox-Account-Case.md");
   }
 
   document.getElementById("paste-cancel").addEventListener("click", () => {
@@ -863,8 +1070,325 @@ blockquote.fp { border-left: 3px solid var(--tg-teal); margin: 12px 0; padding: 
     document.getElementById("paste-area").value = "";
   });
 
-  if (!loadFromStorage()) loadSeed();
+  initToolbar();
+  (async function init() {
+    const saved = loadFromStorage();
+    if (saved && Object.keys(state.sections || {}).length > 0) return;
+    if (saved) try { localStorage.removeItem(lsKey()); } catch (e) { /* ignore */ }
+    await loadSeed();
+  })();
 })();
+</script>
+<script type="text/plain" id="embedded-seed">
+---
+account: "Clorox / GOJO"
+domain: "thecloroxcompany.com"
+assigned_ae: "Matthew"
+owned_by: "Albert"
+revenue_band: "$5B+"
+last_updated: "2026-07-01"
+fill_source: "fill-skill test — vault brief + turgon-accounts + HubSpot"
+
+activity:
+  calls: 16
+  emails: 22
+  meetings_booked: 1
+  meetings_held: 1
+  contacts_touched: 12
+
+tech_stack:
+  source_systems: ["SAP S/4HANA Cloud", "SAP ECC", "JD Edwards", "QAD", "Salesforce"]
+  ingestion: []
+  platform: ["Databricks", "SAP Datasphere"]
+  lakehouse_storage: []
+  semantic_layer: []
+  catalog_governance: ["Stibo MDM"]
+  data_quality: []
+  bi_viz: []
+  ml_ai: ["Azure OpenAI"]
+  confidence:
+    platform: "E"
+    catalog_governance: "C"
+
+turgon_fit_boxes: ["catalog_governance", "lakehouse_wh"]
+
+strategic_plane:
+  today: "data_infrastructure"
+  entry: "data_infrastructure"
+  expand_path: ["insights", "agentic"]
+
+personas:
+  - { name: "Chau Banks", title: "SVP & Chief Information & Data Officer", tier: "T1", owner: "Albert", status: "active", bu: "Enterprise Data" }
+  - { name: "Jose Urquijo", title: "VP, CTO & Enterprise Architect", tier: "T1", owner: "Albert", status: "active", bu: "Enterprise Data" }
+  - { name: "Jim Weitzel", title: "VP Information Technology", tier: "T1", owner: "Albert", status: "active", bu: "Enterprise Data" }
+  - { name: "Andreas Nguyen", title: "VP, Enterprise Data Strategy & Operations", tier: "T1", owner: "Albert", status: "DNC", bu: "Enterprise Data" }
+  - { name: "Yash Chandaka", title: "Director, Enterprise Data Architecture", tier: "T1.5", owner: "Albert", status: "connected", bu: "Enterprise Data" }
+  - { name: "Brian Butterfield", title: "Strategic Projects Sr. Director (ex-GOJO)", tier: "T1.5", owner: "Albert", status: "meeting_held", bu: "GOJO Integration" }
+  - { name: "Brian Carr", title: "VP IT, Clorox Purell (ex-GOJO)", tier: "T1.5", owner: "Albert", status: "active", bu: "GOJO Integration" }
+  - { name: "Chas Eberhardt", title: "Enterprise Data Director (GOJO)", tier: "T1.5", owner: "Albert", status: "DNC", bu: "GOJO Integration" }
+  - { name: "Marcus Brubaker", title: "Manager, Data Architecture", tier: "T2", owner: "Caden", status: "connected", bu: "Enterprise Data" }
+  - { name: "Ramesh Ponaganti", title: "Associate Director, Data Engineering", tier: "T2", owner: "Caden", status: "sent connect", bu: "Enterprise Data" }
+  - { name: "Tom Brylla", title: "Data Architect (GOJO)", tier: "T2", owner: "Caden", status: "sent connect", bu: "GOJO Integration" }
+  - { name: "Jamshed Jahangir", title: "Integration & Hyperautomation Architect", tier: "T2", owner: "Caden", status: "sent connect", bu: "Enterprise Data" }
+  - { name: "Tariq Rauf", title: "Enterprise Data / Solution Architect", tier: "T2", owner: "Caden", status: "DNC", bu: "Enterprise Data" }
+
+competitive:
+  detected: ["Databricks", "Accenture GSI"]
+  angle: "Databricks present — lakehouse lane filled. Lead with catalog/governance gap on GOJO side. Complement GSI, don't displace."
+---
+
+## §1 Executive Summary (Company Snapshot)
+
+| Field | Detail |
+|---|---|
+| Company | Clorox / GOJO (Clorox Purell) [Public] |
+| Industry | Consumer goods · healthcare · B2B hygiene [Public] |
+| HQ | Oakland, CA · Akron, OH [Public] |
+| Employees | Clorox ~8,700 · GOJO ~2,700 [Public] |
+| Revenue | Clorox ~$7B (NYSE: CLX) [Public] |
+| Ownership | Public (NYSE: CLX) [Public] |
+| Recent news | $2.25B GOJO acquisition closed Apr 1 2026; Clorox completed $580M S/4HANA migration Jan 2026 [Public] |
+| Strategic themes | Acquisition integration · ERP migration · AI push (Azure OpenAI) · synergy/cost pressure [Public] |
+
+## §3 Modernization Signals
+
+- **Platform migration underway** — 3-ERP → S/4HANA [Public]
+- **Recent acquisitions** — GOJO ($2.25B, closed Apr 1 2026) [Public]
+- **Cloud transformation** — Azure (Clorox) [Public]
+- **AI / agent initiative** — Azure OpenAI in use; AI roadmap on combined data [Public]
+- **Cost pressure** — Synergy / Q2 guidance pressure [Public]
+- **Databricks expansion** — Databricks present (Clorox); Snowflake not confirmed [E]
+
+## §5 Job Market Intelligence
+
+| Field | Detail |
+|---|---|
+| Open roles (90d) | ⬜ unknown / to confirm |
+| Department hiring heavily | ⬜ unknown / to confirm |
+| Hiring inference | ⬜ unknown / to confirm |
+| Notable titles | ⬜ unknown / to confirm |
+
+## §4 Pain Hypothesis (Turgon Angle)
+
+**Likely constraints:**
+- Schema misalignment — 3 ERPs (ECC/JDE/QAD) → S/4HANA, different data models [Implied]
+- Cross-system reconciliation — post-M&A master-data conflict; no shared MDM on GOJO side [Implied]
+- Legacy data trapped — JD Edwards + QAD on GOJO side [Public]
+- SI fatigue — Clorox just lived a $580M, 5-year S/4HANA migration [Public]
+
+**Trigger:** M&A integration + hard Sept 2026 deadline + synergy-realization pressure [Public]
+
+**Where Turgon fits:** Governed catalog + data map over the combined estate — schema mapping + ontology in 4–6 wks; complement the GSI migration program [Implied]
+
+## First-Party Call Intel
+
+> "We haven't even really scratched the surface as to what that plan looks like." — Brian Butterfield, Apr 9 call [Brian Butterfield]
+
+> "The deal just closed last week." — Brian Butterfield, Apr 9 call [Brian Butterfield]
+
+> "We couldn't really discuss much integration until last week." — Brian Butterfield, Apr 9 call [Brian Butterfield]
+
+**Meeting held:** May 20 2026, 2PM CT — Brian Butterfield walked 3-ERP → S/4HANA schema-mapping approach; laddering to Chau Banks / Jim Weitzel [Brian Butterfield]
+
+**Engaged contact:** Brian Butterfield (Strategic Projects Sr. Director, ex-GOJO SAP CoE) — day-to-day integration execution owner [HubSpot]
+
+**Decision window:** Tech-stack decisions open mid-June after business-process work completes [Brian Butterfield]
+
+## Open Items to Confirm
+
+- [ ] Is the integration team staffed to build AND run the governed layer? [Implied]
+- [ ] BI / self-service analytics stack on Clorox side [Implied]
+- [ ] iPaaS / middleware layer for GOJO integration [Implied]
+- [ ] Lakehouse / medallion architecture maturity beyond Databricks presence [Implied]
+
+## §2 Technology Stack (Data & Integration Focus)
+
+| Layer | Detected |
+|---|---|
+| ERP | Clorox: SAP S/4HANA Cloud · GOJO: SAP ECC + JD Edwards + QAD [Public] |
+| CRM | Salesforce (both) [Public] |
+| Data platform | Databricks (Clorox); SAP Datasphere / Business Data Cloud [E] |
+| Cloud | Clorox: Azure · GOJO: AWS [Public] |
+| Lakehouse / medallion | ⬜ unknown / to confirm |
+| SI partner | GSI engaged — likely Accenture (ran Clorox's $580M program) [Implied] |
+| Governance | Stibo MDM (Clorox); GOJO has no equivalent [C] |
+| BI | ⬜ unknown / to confirm |
+
+## §7 Account Coverage Strategy (Persona Ladder)
+
+**Multi-thread plan:** Albert holds T1 buyers + champions; Caden dials T2 architects (Marcus, Ramesh, Tom, Jamshed) with Data Architect talktrack. Skip Tariq + Andreas (DNC). Surface refer-up to platform owner after architect conversations.
+
+**Handoff:** Caden picks up T2. Met Brian Butterfield May 20 (ERP migration owner). Laddering up to Chau Banks (CDIO). [Albert]
+
+## §6 Business Case for the AE
+
+**The Situation**
+Post-$2.25B GOJO acquisition, three GOJO ERPs must collapse onto Clorox's new S/4HANA by Sept 2026. Meeting held with migration owner (Brian Butterfield); laddering to Clorox data leadership (Chau Banks). GSI already engaged — we complement. [HubSpot]
+
+**The Wedge**
+Governed catalog + data map over the combined Clorox/GOJO estate — 4–6 week POV on GOJO-side catalog/governance gap (no MDM equivalent to Stibo). Complement GSI migration; don't displace. [Albert]
+
+**Before (pain)**
+GOJO has no MDM/catalog equivalent to Clorox's Stibo; three ERP data models must reconcile before synergy lands. Chau Banks just survived a $580M, 5-year S/4HANA migration — won't want GOJO integration to repeat that timeline. [Brian Butterfield]
+
+**Required Capability**
+A validated data map / governed layer between the sources and S/4HANA, built fast, before the GSI's migration phase. [Implied]
+
+**Turgon Differentiator**
+Agents lead, humans unblock — schema mapping + ontology in 4–6 wks vs an 18–24 mo GSI program; kept in their environment. [Albert]
+
+**Proof Points** *(confirm cleared-to-use)*
+- Penguin — multi-system SAP → Snowflake, 2-wk POV
+- McCarthy Tire — 5 wks, 70% savings
+- Western Digital — 100 systems
+
+**After (value)**
+Synergy lands year 2 not year 3; trusted data foundation for the AI roadmap. [Implied]
+
+**Suggested Next Step for AE**
+POV scoping on GOJO ECC → S/4HANA schema mapping; intro to Chau Banks / Jim Weitzel. Meeting held with Brian — wedge: accelerate schema mapping as specialist sub to GSI. [Albert]
+
+## Sources / Links
+
+- Clorox investor relations, Q2 2026 earnings [Public]
+- GOJO acquisition press release, Apr 1 2026 [Public]
+- HubSpot activity log [HubSpot]
+- Brian Butterfield call notes, Apr 9 + May 20 2026 [Brian Butterfield]
+- Clorox-Gojo Account Brief.md (vault) [Albert]
+- turgon-accounts/accounts/clorox-gojo.md [Albert]
+- fill/tests/clorox-gojo-context.md — fill test bundle, 2026-07-01 [Albert]
+</script>
+<script type="text/plain" id="embedded-template">
+---
+account: "{{Account Name}}"
+domain: "{{domain.com}}"
+assigned_ae: "{{AE}}"
+owned_by: "{{BDR}}"
+revenue_band: ""
+last_updated: "{{date}}"
+
+activity:
+  calls: 0
+  emails: 0
+  meetings_booked: 0
+  meetings_held: 0
+  contacts_touched: 0
+
+tech_stack:
+  source_systems: []
+  ingestion: []
+  platform: []
+  lakehouse_storage: []
+  semantic_layer: []
+  catalog_governance: []
+  data_quality: []
+  bi_viz: []
+  ml_ai: []
+  confidence: {}
+
+turgon_fit_boxes: ["catalog_governance", "lakehouse_wh"]
+
+strategic_plane:
+  today: "data_infrastructure"
+  entry: "data_infrastructure"
+  expand_path: ["insights", "agentic"]
+
+personas:
+  - { name: "", title: "", tier: "T1", owner: "", status: "not_contacted", bu: "" }
+
+competitive:
+  detected: []
+  angle: ""
+---
+
+## §1 Executive Summary (Company Snapshot)
+
+| Field | Detail |
+|---|---|
+| Company | ⬜ unknown / to confirm |
+| Industry | ⬜ unknown / to confirm |
+| HQ | ⬜ unknown / to confirm |
+| Employees | ⬜ unknown / to confirm |
+| Revenue | ⬜ unknown / to confirm |
+| Ownership | ⬜ unknown / to confirm |
+| Recent news | ⬜ unknown / to confirm |
+| Strategic themes | ⬜ unknown / to confirm |
+
+## §3 Modernization Signals
+
+- ⬜ unknown / to confirm
+
+## §5 Job Market Intelligence
+
+| Field | Detail |
+|---|---|
+| Open roles (90d) | ⬜ unknown / to confirm |
+| Department hiring heavily | ⬜ unknown / to confirm |
+| Hiring inference | ⬜ unknown / to confirm |
+| Notable titles | ⬜ unknown / to confirm |
+
+## §4 Pain Hypothesis (Turgon Angle)
+
+**Likely constraints:**
+- ⬜ unknown / to confirm
+
+**Trigger:** ⬜ unknown / to confirm
+
+**Where Turgon fits:** ⬜ unknown / to confirm
+
+## First-Party Call Intel
+
+> ⬜ unknown / to confirm
+
+## Open Items to Confirm
+
+- [ ] ⬜ unknown / to confirm
+
+## §2 Technology Stack (Data & Integration Focus)
+
+| Layer | Detected |
+|---|---|
+| ERP | ⬜ unknown / to confirm |
+| CRM | ⬜ unknown / to confirm |
+| Data platform | ⬜ unknown / to confirm |
+| Cloud | ⬜ unknown / to confirm |
+| Lakehouse / medallion | ⬜ unknown / to confirm |
+| Governance | ⬜ unknown / to confirm |
+| BI | ⬜ unknown / to confirm |
+
+## §7 Account Coverage Strategy (Persona Ladder)
+
+⬜ unknown / to confirm
+
+## §6 Business Case for the AE
+
+**The Situation**
+⬜ unknown / to confirm
+
+**The Wedge**
+⬜ unknown / to confirm
+
+**Before (pain)**
+⬜ unknown / to confirm
+
+**Required Capability**
+⬜ unknown / to confirm
+
+**Turgon Differentiator**
+⬜ unknown / to confirm
+
+**Proof Points** *(confirm cleared-to-use)*
+- ⬜ unknown / to confirm
+
+**After (value)**
+⬜ unknown / to confirm
+
+**Suggested Next Step for AE**
+⬜ unknown / to confirm
+
+## Sources / Links
+
+- ⬜ unknown / to confirm
 </script>
 </body>
 </html>

@@ -2,6 +2,10 @@
 
 ## See the app right now
 
+**Easiest (double-click):** open `Start Workspace.command` in this folder. It starts the server and opens your browser.
+
+Or manually:
+
 1. Open **Terminal** (or ask Cursor to run this):
    ```bash
    cd ~/Desktop/Turgon/Experiments/Account-Case-Template
